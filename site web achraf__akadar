@@ -1,0 +1,1537 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="dark">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="YomTrack" />
+<title>Daily Life Tracker— creat by achraf akadar</title>
+<style>
+  :root {
+    --bg: #0b0e14;
+    --bg-2: #121722;
+    --card: #161c29;
+    --card-2: #1c2434;
+    --border: rgba(255,255,255,0.08);
+    --text: #eef2ff;
+    --muted: #8b96b0;
+    --accent: #6366f1;
+    --accent-2: #8b5cf6;
+    --green: #10b981;
+    --amber: #f59e0b;
+    --red: #ef4444;
+    --cyan: #06b6d4;
+    --pink: #ec4899;
+    --radius: 18px;
+    --shadow: 0 10px 30px rgba(0,0,0,0.28);
+  }
+  [data-theme="light"] {
+    --bg: #f3f5fb;
+    --bg-2: #e8ecf5;
+    --card: #ffffff;
+    --card-2: #f8fafd;
+    --border: rgba(15,23,42,0.09);
+    --text: #0f172a;
+    --muted: #64748b;
+    --shadow: 0 8px 24px rgba(15,23,42,0.07);
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; padding: 0; background: var(--bg); color: var(--text); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif; min-height: 100vh; }
+  button, input, select, textarea { font-family: inherit; color: var(--text); font-size: 16px; }
+  input, select, textarea {
+    background: var(--card-2); border: 1px solid var(--border); border-radius: 12px;
+    padding: 10px 12px; outline: none; width: 100%; transition: border .15s;
+  }
+  input:focus, select:focus, textarea:focus { border-color: var(--accent); }
+  textarea { resize: vertical; min-height: 92px; }
+  button {
+    cursor: pointer; border: none; border-radius: 12px; padding: 10px 14px;
+    background: var(--card-2); font-weight: 600; transition: transform .1s, opacity .15s, background .15s;
+  }
+  button:active { transform: scale(0.97); }
+  .btn-primary { background: linear-gradient(135deg, var(--accent), var(--accent-2)); color: #fff; }
+  .btn-green { background: rgba(16,185,129,0.16); color: var(--green); border: 1px solid rgba(16,185,129,0.3); }
+  .btn-red { background: rgba(239,68,68,0.14); color: var(--red); border: 1px solid rgba(239,68,68,0.28); }
+  .btn-amber { background: rgba(245,158,11,0.16); color: var(--amber); border: 1px solid rgba(245,158,11,0.3); }
+  .btn-ghost { background: transparent; border: 1px solid var(--border); }
+  .btn-sm { padding: 7px 11px; font-size: 13px; border-radius: 10px; }
+
+  .app { display: flex; min-height: 100vh; }
+  .sidebar {
+    width: 240px; flex-shrink: 0; background: var(--bg-2); border-right: 1px solid var(--border);
+    padding: 20px 14px; display: flex; flex-direction: column; gap: 6px; position: sticky; top: 0; height: 100vh;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; padding: 6px 10px 18px; }
+  .brand-logo {
+    width: 38px; height: 38px; border-radius: 12px;
+    background: linear-gradient(135deg, var(--accent), var(--cyan));
+    display: grid; place-items: center; font-weight: 800; color: #fff; font-size: 18px;
+  }
+  .brand-title { font-weight: 800; font-size: 18px; letter-spacing: -0.3px; }
+  .brand-sub { font-size: 11px; color: var(--muted); }
+  .nav-btn {
+    display: flex; align-items: center; gap: 10px; width: 100%; text-align: left;
+    background: transparent; color: var(--muted); padding: 11px 12px; border-radius: 12px; font-size: 14px;
+  }
+  .nav-btn:hover { background: var(--card); color: var(--text); }
+  .nav-btn.active { background: linear-gradient(135deg, rgba(99,102,241,0.22), rgba(139,92,246,0.16)); color: var(--text); border: 1px solid rgba(99,102,241,0.35); }
+  .sidebar-footer { margin-top: auto; padding: 12px; border-radius: 14px; background: var(--card); border: 1px solid var(--border); font-size: 12px; color: var(--muted); }
+
+  .main { flex: 1; padding: 22px 24px 96px; max-width: 1180px; width: 100%; margin: 0 auto; }
+  .topbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 18px; }
+  .page-title { margin: 0; font-size: 24px; font-weight: 800; letter-spacing: -0.4px; }
+  .page-sub { color: var(--muted); font-size: 13px; margin-top: 2px; }
+  .topbar-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .clock-pill {
+    background: var(--card); border: 1px solid var(--border); border-radius: 999px;
+    padding: 7px 14px; font-weight: 700; font-size: 14px; font-variant-numeric: tabular-nums;
+  }
+
+  .bento { display: grid; gap: 14px; grid-template-columns: repeat(12, 1fr); }
+  .col-12 { grid-column: span 12; }
+  .col-8 { grid-column: span 8; }
+  .col-6 { grid-column: span 6; }
+  .col-4 { grid-column: span 4; }
+  .col-3 { grid-column: span 3; }
+
+  .card {
+    background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 18px; box-shadow: var(--shadow);
+  }
+  .card-title { margin: 0 0 12px; font-size: 15px; font-weight: 700; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .muted { color: var(--muted); }
+  .small { font-size: 12px; }
+  .row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  .row-between { display: flex; gap: 10px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
+  .stack { display: flex; flex-direction: column; gap: 10px; }
+
+  .kpi-val { font-size: 26px; font-weight: 800; letter-spacing: -0.5px; margin: 4px 0; }
+  .kpi-lbl { font-size: 12px; color: var(--muted); font-weight: 600; }
+  .badge {
+    display: inline-flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 700;
+    padding: 4px 9px; border-radius: 999px; background: var(--card-2); border: 1px solid var(--border);
+  }
+  .cat-etude { background: rgba(99,102,241,0.16); color: #818cf8; border-color: rgba(99,102,241,0.3); }
+  .cat-sport { background: rgba(16,185,129,0.16); color: #34d399; border-color: rgba(16,185,129,0.3); }
+  .cat-sante { background: rgba(6,182,212,0.16); color: #22d3ee; border-color: rgba(6,182,212,0.3); }
+  .cat-travail { background: rgba(245,158,11,0.16); color: #fbbf24; border-color: rgba(245,158,11,0.3); }
+  .cat-perso { background: rgba(236,72,153,0.16); color: #f472b6; border-color: rgba(236,72,153,0.3); }
+
+  .ring-wrap { position: relative; width: 124px; height: 124px; flex-shrink: 0; }
+  .ring-wrap.big { width: 196px; height: 196px; margin: 0 auto; }
+  .ring-center { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+  .ring-num { font-size: 26px; font-weight: 800; font-variant-numeric: tabular-nums; }
+  .ring-wrap.big .ring-num { font-size: 40px; }
+
+  .task-item {
+    display: flex; align-items: center; gap: 12px; padding: 12px 14px;
+    background: var(--card-2); border: 1px solid var(--border); border-radius: 14px; transition: opacity .15s;
+  }
+  .task-item.done { opacity: 0.56; }
+  .task-item.done .task-title { text-decoration: line-through; }
+  .task-check {
+    width: 24px; height: 24px; border-radius: 8px; border: 2px solid var(--muted); flex-shrink: 0;
+    background: transparent; display: grid; place-items: center; padding: 0; color: #fff; font-size: 13px;
+  }
+  .task-check.checked { background: var(--green); border-color: var(--green); }
+  .task-time { font-weight: 800; font-size: 13px; font-variant-numeric: tabular-nums; color: var(--cyan); min-width: 48px; }
+  .task-body { flex: 1; min-width: 0; }
+  .task-title { font-weight: 600; font-size: 14px; word-break: break-word; }
+
+  .mood-row { display: flex; gap: 8px; flex-wrap: wrap; }
+  .mood-btn { flex: 1; min-width: 56px; padding: 10px 6px; font-size: 20px; border: 1px solid var(--border); }
+  .mood-btn.selected { border-color: var(--accent); background: rgba(99,102,241,0.22); }
+
+  .progress-bar { width: 100%; height: 10px; border-radius: 999px; background: var(--bg-2); overflow: hidden; }
+  .progress-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--cyan), var(--accent)); transition: width .25s; }
+
+  .habit-row {
+    display: grid; grid-template-columns: 1fr auto auto; gap: 12px; align-items: center;
+    padding: 10px 12px; background: var(--card-2); border: 1px solid var(--border); border-radius: 14px;
+  }
+  .dots { display: flex; gap: 5px; }
+  .dot {
+    width: 24px; height: 24px; border-radius: 7px; border: 1px solid var(--border); padding: 0;
+    background: var(--bg-2); font-size: 10px; color: var(--muted); display: grid; place-items: center;
+  }
+  .dot.on { background: var(--green); border-color: var(--green); color: #fff; font-weight: 800; }
+
+  .exercise-row {
+    display: grid; grid-template-columns: 1.8fr repeat(3, 0.7fr) auto; gap: 8px; align-items: center;
+    padding: 10px; background: var(--card-2); border: 1px solid var(--border); border-radius: 12px;
+  }
+  .exercise-row input { padding: 7px 8px; text-align: center; }
+
+  .heatmap { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+  .hm-cell {
+    aspect-ratio: 1; border-radius: 8px; background: var(--bg-2); border: 1px solid var(--border);
+    display: grid; place-items: center; font-size: 10px; color: var(--muted);
+  }
+  .hm-1 { background: rgba(99,102,241,0.28); color: var(--text); }
+  .hm-2 { background: rgba(99,102,241,0.52); color: #fff; }
+  .hm-3 { background: rgba(16,185,129,0.68); color: #fff; }
+  .hm-4 { background: rgba(16,185,129,0.95); color: #fff; font-weight: 700; }
+
+  .pill-tab { padding: 7px 12px; border-radius: 999px; font-size: 13px; border: 1px solid var(--border); background: var(--card-2); color: var(--muted); }
+  .pill-tab.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+  .section { display: none; }
+  .section.active { display: block; animation: fadeIn .18s ease; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+
+  .bottom-nav {
+    display: none; position: fixed; left: 0; right: 0; bottom: 0; z-index: 40;
+    background: var(--bg-2); border-top: 1px solid var(--border);
+    padding: 6px 4px calc(6px + env(safe-area-inset-bottom));
+    justify-content: space-around; backdrop-filter: blur(12px);
+  }
+  .bnav-btn {
+    background: transparent; color: var(--muted); padding: 6px 4px; font-size: 10px;
+    display: flex; flex-direction: column; align-items: center; gap: 2px; border-radius: 10px; flex: 1;
+  }
+  .bnav-btn .ico { font-size: 18px; }
+  .bnav-btn.active { color: var(--text); background: rgba(99,102,241,0.18); }
+
+  .alarm-banner {
+    position: fixed; top: 14px; left: 50%; transform: translateX(-50%); z-index: 90;
+    background: linear-gradient(135deg, #312e81, #4c1d95); color: #fff;
+    border: 1px solid rgba(255,255,255,0.22); border-radius: 16px;
+    padding: 14px 16px; box-shadow: 0 18px 40px rgba(0,0,0,0.45);
+    display: none; gap: 12px; align-items: center; flex-wrap: wrap; max-width: 92vw;
+  }
+  .alarm-banner.show { display: flex; }
+
+  .toast {
+    position: fixed; bottom: 86px; left: 50%; transform: translateX(-50%); z-index: 80;
+    background: #0f172a; color: #fff; padding: 10px 16px; border-radius: 999px;
+    border: 1px solid rgba(255,255,255,0.16); font-size: 13px; font-weight: 600;
+    box-shadow: 0 12px 30px rgba(0,0,0,0.35); display: none;
+  }
+  .toast.show { display: block; animation: fadeIn .18s ease; }
+
+  .modal-bg {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.65); z-index: 100;
+    display: none; align-items: center; justify-content: center; padding: 16px;
+  }
+  .modal-bg.show { display: flex; }
+  .modal {
+    background: var(--card); border: 1px solid var(--border); border-radius: 20px;
+    padding: 20px; width: 100%; max-width: 420px; box-shadow: 0 24px 60px rgba(0,0,0,0.5);
+  }
+  .modal h3 { margin: 0 0 8px; }
+
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+
+  @media (max-width: 960px) {
+    .col-8, .col-6, .col-4 { grid-column: span 12; }
+    .col-3 { grid-column: span 6; }
+  }
+  @media (max-width: 780px) {
+    .sidebar { display: none; }
+    .bottom-nav { display: flex; }
+    .main { padding: 16px 14px 92px; }
+    .exercise-row { grid-template-columns: 1fr 1fr 1fr; }
+    .exercise-row .ex-name { grid-column: span 3; }
+    .habit-row { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-logo">Y</div>
+      <div>
+        <div class="brand-title">YomTrack</div>
+        <div class="brand-sub" data-i18n="tagline">Daily Life Tracker by Achraf Akadar</div>
+      </div>
+    </div>
+    <button class="nav-btn active" data-tab="dash">🏠 <span data-i18n="nav_dash">Tableau de bord</span></button>
+    <button class="nav-btn" data-tab="plan">📅 <span data-i18n="nav_plan">Planning &amp; Rappels</span></button>
+    <button class="nav-btn" data-tab="study">📚 <span data-i18n="nav_study">Espace Étude</span></button>
+    <button class="nav-btn" data-tab="gym">💪 <span data-i18n="nav_gym">La Salle &amp; Sport</span></button>
+    <button class="nav-btn" data-tab="habits">💧 <span data-i18n="nav_habits">Habitudes &amp; Santé</span></button>
+    <button class="nav-btn" data-tab="stats">📊 <span data-i18n="nav_stats">Statistiques</span></button>
+    <button class="nav-btn" data-tab="settings">⚙️ <span data-i18n="nav_settings">Paramètres</span></button>
+    <div class="sidebar-footer">
+      <div id="sidebarGreeting" style="font-weight:700;color:var(--text)"></div>
+      <div class="small" style="margin-top:4px" data-i18n="offline_note">100% offline • Sauvegarde auto</div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div>
+        <h1 class="page-title" id="pageTitle">Tableau de bord</h1>
+        <div class="page-sub" id="todayLabel"></div>
+      </div>
+      <div class="topbar-right">
+        <span class="clock-pill" id="liveClock">00:00:00</span>
+        <button class="btn-ghost btn-sm" id="themeBtn" title="Theme">🌗</button>
+        <button class="btn-ghost btn-sm" id="notifTopBtn">🔔 <span data-i18n="notif">Rappels</span></button>
+      </div>
+    </header>
+
+    <!-- DASHBOARD -->
+    <section class="section active" id="sec-dash">
+      <div class="bento">
+        <div class="card col-8" style="display:flex;align-items:center;gap:20px;flex-wrap:wrap">
+          <div class="ring-wrap">
+            <svg width="124" height="124" viewBox="0 0 124 124">
+              <circle cx="62" cy="62" r="52" stroke="var(--bg-2)" stroke-width="11" fill="none" />
+              <circle id="dashRing" cx="62" cy="62" r="52" stroke="url(#gradMain)" stroke-width="11" fill="none" stroke-linecap="round" transform="rotate(-90 62 62)" stroke-dasharray="326.7" stroke-dashoffset="326.7" />
+              <defs><linearGradient id="gradMain" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#6366f1"/><stop offset="100%" stop-color="#10b981"/></linearGradient></defs>
+            </svg>
+            <div class="ring-center">
+              <div class="ring-num" id="dashScorePct">0%</div>
+              <div class="small muted" data-i18n="score">Score</div>
+            </div>
+          </div>
+          <div style="flex:1;min-width:200px">
+            <div class="badge" style="margin-bottom:8px">⏱️ <span data-i18n="next_activity">Prochaine activité</span></div>
+            <div id="nextTaskTitle" style="font-size:20px;font-weight:800;margin-bottom:4px">—</div>
+            <div id="nextTaskMeta" class="muted small" style="margin-bottom:12px">—</div>
+            <div class="row">
+              <button class="btn-primary btn-sm" id="nextTaskDoneBtn">✓ <span data-i18n="mark_done">Marquer fait</span></button>
+              <button class="btn-ghost btn-sm" data-goto="plan" data-i18n="open_plan">Voir planning</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card col-4 stack">
+          <div class="card-title" style="margin:0"><span data-i18n="mood_title">Humeur &amp; Énergie</span></div>
+          <div class="mood-row" id="moodRow">
+            <button class="mood-btn" data-mood="bad">😩</button>
+            <button class="mood-btn" data-mood="ok">😐</button>
+            <button class="mood-btn" data-mood="good">🙂</button>
+            <button class="mood-btn" data-mood="great">🔥</button>
+          </div>
+          <div>
+            <div class="row-between small muted"><span data-i18n="energy">Énergie</span><span id="energyVal">3/5</span></div>
+            <input type="range" id="energySlider" min="1" max="5" value="3" style="padding:0;margin-top:6px" />
+          </div>
+        </div>
+
+        <div class="card col-3"><div class="kpi-lbl" data-i18n="kpi_tasks">Tâches du jour</div><div class="kpi-val" id="kpiTasks">0/0</div><div class="small muted" id="kpiTasksSub">—</div></div>
+        <div class="card col-3"><div class="kpi-lbl" data-i18n="kpi_study">Étude aujourd'hui</div><div class="kpi-val" id="kpiStudy">0m</div><div class="small muted" id="kpiStudySub">Goal: 120m</div></div>
+        <div class="card col-3"><div class="kpi-lbl" data-i18n="kpi_gym">Tonnage séance</div><div class="kpi-val" id="kpiGym">0 kg</div><div class="small muted" id="kpiGymSub">Push</div></div>
+        <div class="card col-3"><div class="kpi-lbl" data-i18n="kpi_water">Hydratation</div><div class="kpi-val" id="kpiWater">0 ml</div><div class="small muted" id="kpiWaterSub">/ 2500 ml</div></div>
+
+        <div class="card col-6">
+          <div class="card-title"><span data-i18n="quick_actions">Actions rapides</span></div>
+          <div class="grid-2">
+            <button class="btn-primary" data-goto="plan">＋ <span data-i18n="qa_task">Nouvelle tâche</span></button>
+            <button class="btn-green" id="qaWaterBtn">💧 +250 ml</button>
+            <button class="btn-amber" data-goto="study">⏱️ <span data-i18n="qa_study">Lancer Pomodoro</span></button>
+            <button class="btn-ghost" data-goto="gym">🏋️ <span data-i18n="qa_gym">Séance La Salle</span></button>
+          </div>
+        </div>
+
+        <div class="card col-6">
+          <div class="card-title"><span data-i18n="today_preview">Programme du jour</span><button class="btn-ghost btn-sm" data-goto="plan" data-i18n="all">Tout</button></div>
+          <div class="stack" id="dashTaskList"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PLANNING -->
+    <section class="section" id="sec-plan">
+      <div class="bento">
+        <div class="card col-12">
+          <div class="card-title"><span data-i18n="add_activity">Ajouter / Modifier une activité</span></div>
+          <form id="taskForm" class="stack">
+            <input type="hidden" id="taskEditId" />
+            <div class="grid-3">
+              <input id="taskTitleIn" placeholder="Ex: Révision Maths, Push Day..." required />
+              <input id="taskTimeIn" type="time" required value="09:00" />
+              <select id="taskCatIn">
+                <option value="etude">📚 Étude</option>
+                <option value="sport">💪 Sport / La Salle</option>
+                <option value="travail">💼 Travail</option>
+                <option value="sante">🥗 Santé / Repas</option>
+                <option value="perso">🌙 Perso</option>
+              </select>
+            </div>
+            <div class="row-between">
+              <div class="row">
+                <button type="button" class="btn-ghost btn-sm" data-preset="Étude Deep Work|10:00|etude">+ Étude</button>
+                <button type="button" class="btn-ghost btn-sm" data-preset="La Salle|18:00|sport">+ La Salle</button>
+                <button type="button" class="btn-ghost btn-sm" data-preset="Déjeuner protéiné|13:00|sante">+ Repas</button>
+              </div>
+              <div class="row">
+                <button type="button" class="btn-ghost btn-sm" id="taskCancelEdit" style="display:none" data-i18n="cancel">Annuler</button>
+                <button type="submit" class="btn-primary" id="taskSaveBtn" data-i18n="save">Enregistrer</button>
+              </div>
+            </div>
+          </form>
+        </div>
+
+        <div class="card col-12">
+          <div class="row-between" style="margin-bottom:12px">
+            <div class="row">
+              <span class="small muted" data-i18n="templates">Modèles journée :</span>
+              <button class="btn-ghost btn-sm" data-template="study_gym">Étude + Sport</button>
+              <button class="btn-ghost btn-sm" data-template="exam">Examens</button>
+              <button class="btn-ghost btn-sm" data-template="weekend">Weekend</button>
+            </div>
+            <div class="row">
+              <input id="taskSearch" placeholder="🔍 Rechercher..." style="width:180px;padding:7px 10px" />
+              <select id="taskFilter" style="width:150px;padding:7px 10px">
+                <option value="all">Toutes catégories</option>
+                <option value="etude">Étude</option>
+                <option value="sport">Sport</option>
+                <option value="travail">Travail</option>
+                <option value="sante">Santé</option>
+                <option value="perso">Perso</option>
+              </select>
+            </div>
+          </div>
+          <div class="stack" id="planList"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- STUDY -->
+    <section class="section" id="sec-study">
+      <div class="bento">
+        <div class="card col-6" style="text-align:center">
+          <div class="card-title"><span data-i18n="pomodoro">Chrono Étude / Pomodoro</span><span class="badge" id="pomoModeBadge">Focus 25m</span></div>
+          <div class="row" style="justify-content:center;margin-bottom:14px">
+            <button class="pill-tab active" data-pomo="25|5|Focus 25m">25 / 5</button>
+            <button class="pill-tab" data-pomo="50|10|Deep 50m">50 / 10</button>
+            <button class="pill-tab" data-pomo="15|3|Sprint 15m">15 / 3</button>
+            <button class="pill-tab" data-pomo="5|0|Pause 5m">Pause 5m</button>
+          </div>
+          <div class="ring-wrap big">
+            <svg width="196" height="196" viewBox="0 0 196 196">
+              <circle cx="98" cy="98" r="84" stroke="var(--bg-2)" stroke-width="12" fill="none" />
+              <circle id="pomoRing" cx="98" cy="98" r="84" stroke="var(--accent)" stroke-width="12" fill="none" stroke-linecap="round" transform="rotate(-90 98 98)" stroke-dasharray="527.8" stroke-dashoffset="0" />
+            </svg>
+            <div class="ring-center">
+              <div class="ring-num" id="pomoDisplay">25:00</div>
+              <div class="small muted" id="pomoStatus">Prêt</div>
+            </div>
+          </div>
+          <div class="row" style="justify-content:center;margin-top:16px">
+            <button class="btn-primary" id="pomoStartBtn">▶ Start</button>
+            <button class="btn-ghost" id="pomoPauseBtn">⏸ Pause</button>
+            <button class="btn-ghost" id="pomoResetBtn">↺ Reset</button>
+          </div>
+          <div class="small muted" style="margin-top:12px"><span data-i18n="today_study">Aujourd'hui :</span> <strong id="studyTodayMins">0 min</strong></div>
+        </div>
+
+        <div class="col-6 stack">
+          <div class="card">
+            <div class="card-title"><span data-i18n="ambient">Sons Focus (Offline)</span></div>
+            <div class="row">
+              <button class="pill-tab active" data-sound="off">🔇 Off</button>
+              <button class="pill-tab" data-sound="white">💨 White</button>
+              <button class="pill-tab" data-sound="rain">🌧️ Pluie</button>
+              <button class="pill-tab" data-sound="focus40">🧠 40Hz Focus</button>
+            </div>
+            <div class="row-between small muted" style="margin-top:10px">
+              <span>Volume</span><input type="range" id="soundVol" min="0" max="100" value="25" style="width:160px;padding:0" />
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-title"><span data-i18n="subjects">Matières &amp; Révisions</span></div>
+            <form id="subjectForm" class="row" style="margin-bottom:10px;flex-wrap:nowrap">
+              <input id="subjectIn" placeholder="Ex: Algèbre chap 3..." required />
+              <button class="btn-primary" type="submit">＋</button>
+            </form>
+            <div class="stack" id="subjectList"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- GYM -->
+    <section class="section" id="sec-gym">
+      <div class="bento">
+        <div class="card col-8">
+          <div class="row-between" style="margin-bottom:12px">
+            <div class="row" id="splitBtns">
+              <button class="pill-tab active" data-split="Push">Push</button>
+              <button class="pill-tab" data-split="Pull">Pull</button>
+              <button class="pill-tab" data-split="Legs">Legs</button>
+              <button class="pill-tab" data-split="Full Body">Full Body</button>
+              <button class="pill-tab" data-split="Cardio">Cardio</button>
+            </div>
+            <span class="badge cat-sport" id="tonnageBadge">Tonnage: 0 kg</span>
+          </div>
+          <div class="stack" id="exerciseList"></div>
+          <form id="exAddForm" class="grid-3" style="margin-top:12px">
+            <input id="exNameIn" placeholder="Nouvel exercice..." required />
+            <input id="exWeightIn" type="number" step="0.5" placeholder="Poids (kg)" value="20" />
+            <button type="submit" class="btn-green">＋ Ajouter</button>
+          </form>
+          <div class="row-between" style="margin-top:14px">
+            <span class="small muted" id="prHint">PR auto-détection active 🏆</span>
+            <button class="btn-primary" id="saveWorkoutBtn">💾 <span data-i18n="save_workout">Sauvegarder la séance</span></button>
+          </div>
+        </div>
+
+        <div class="col-4 stack">
+          <div class="card" style="text-align:center">
+            <div class="card-title"><span data-i18n="rest_timer">Chrono Repos</span></div>
+            <div style="font-size:44px;font-weight:800;font-variant-numeric:tabular-nums;margin:8px 0" id="restDisplay">01:00</div>
+            <div class="row" style="justify-content:center;margin-bottom:10px">
+              <button class="btn-ghost btn-sm" data-rest="30">30s</button>
+              <button class="btn-ghost btn-sm" data-rest="60">60s</button>
+              <button class="btn-ghost btn-sm" data-rest="90">90s</button>
+              <button class="btn-ghost btn-sm" data-rest="120">2m</button>
+            </div>
+            <button class="btn-red btn-sm" id="restStopBtn">Stop</button>
+          </div>
+
+          <div class="card">
+            <div class="card-title"><span data-i18n="gym_history">Historique récent</span></div>
+            <div class="stack" id="workoutHistoryList"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- HABITS & HEALTH -->
+    <section class="section" id="sec-habits">
+      <div class="bento">
+        <div class="card col-8">
+          <div class="card-title"><span data-i18n="habits_title">Habitudes (7 derniers jours)</span></div>
+          <form id="habitForm" class="row" style="margin-bottom:12px;flex-wrap:nowrap">
+            <input id="habitIn" placeholder="Ex: Lecture 20 min, Prière, Étirements..." required />
+            <button class="btn-primary" type="submit">＋</button>
+          </form>
+          <div class="stack" id="habitList"></div>
+        </div>
+
+        <div class="col-4 stack">
+          <div class="card">
+            <div class="card-title"><span data-i18n="hydration">Hydratation</span><span class="badge" id="waterPctBadge">0%</span></div>
+            <div class="kpi-val" id="waterValBig">0 ml</div>
+            <div class="small muted" id="waterGoalLabel" style="margin-bottom:10px">Objectif: 2500 ml</div>
+            <div class="progress-bar"><div class="progress-fill" id="waterBar" style="width:0%"></div></div>
+            <div class="row" style="margin-top:12px">
+              <button class="btn-primary btn-sm" data-water="250">+250 ml</button>
+              <button class="btn-green btn-sm" data-water="500">+500 ml</button>
+              <button class="btn-ghost btn-sm" data-water="-250">-250</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-title"><span data-i18n="sleep">Sommeil</span></div>
+            <div class="grid-2">
+              <div><label class="small muted">Heures</label><input id="sleepHoursIn" type="number" step="0.5" min="0" max="16" placeholder="7.5" /></div>
+              <div>
+                <label class="small muted">Qualité</label>
+                <select id="sleepQualIn">
+                  <option value="5">Excellent</option>
+                  <option value="4">Bon</option>
+                  <option value="3">Moyen</option>
+                  <option value="2">Fatigué</option>
+                </select>
+              </div>
+            </div>
+            <button class="btn-primary btn-sm" id="saveSleepBtn" style="margin-top:10px;width:100%" data-i18n="save">Enregistrer</button>
+          </div>
+        </div>
+
+        <div class="card col-12">
+          <div class="card-title"><span data-i18n="journal">Journal du soir</span><span class="small muted" id="journalSavedHint"></span></div>
+          <textarea id="journalIn" placeholder="Qu'est-ce qui s'est bien passé aujourd'hui ? Objectif pour demain..."></textarea>
+        </div>
+      </div>
+    </section>
+
+    <!-- STATS -->
+    <section class="section" id="sec-stats">
+      <div class="bento">
+        <div class="card col-3"><div class="kpi-lbl">Moy. Étude / jour</div><div class="kpi-val" id="statAvgStudy">0m</div></div>
+        <div class="card col-3"><div class="kpi-lbl">Tâches complétées (7j)</div><div class="kpi-val" id="statAvgTask">0%</div></div>
+        <div class="card col-3"><div class="kpi-lbl">Séances La Salle</div><div class="kpi-val" id="statWorkouts">0</div></div>
+        <div class="card col-3"><div class="kpi-lbl">Meilleur Streak</div><div class="kpi-val" id="statBestStreak">0j</div></div>
+
+        <div class="card col-6">
+          <div class="card-title"><span>Minutes d'étude (7 jours)</span></div>
+          <div id="chartStudy"></div>
+        </div>
+        <div class="card col-6">
+          <div class="card-title"><span>Taux de complétion tâches (7 jours)</span></div>
+          <div id="chartTasks"></div>
+        </div>
+
+        <div class="card col-12">
+          <div class="row-between" style="margin-bottom:12px">
+            <div class="card-title" style="margin:0"><span>Heatmap de consistance (28 jours)</span></div>
+            <button class="btn-ghost btn-sm" id="exportReportBtn">📥 Export JSON</button>
+          </div>
+          <div class="heatmap" id="heatmap"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SETTINGS -->
+    <section class="section" id="sec-settings">
+      <div class="bento">
+        <div class="card col-6 stack">
+          <div class="card-title"><span data-i18n="profile_goals">Profil &amp; Objectifs</span></div>
+          <div><label class="small muted">Nom</label><input id="setName" /></div>
+          <div class="grid-3">
+            <div><label class="small muted">Eau (ml)</label><input id="setWaterGoal" type="number" step="100" /></div>
+            <div><label class="small muted">Étude (min)</label><input id="setStudyGoal" type="number" step="15" /></div>
+            <div><label class="small muted">Sommeil (h)</label><input id="setSleepGoal" type="number" step="0.5" /></div>
+          </div>
+          <button class="btn-primary" id="saveSettingsBtn" data-i18n="save">Enregistrer</button>
+        </div>
+
+        <div class="card col-6 stack">
+          <div class="card-title"><span data-i18n="prefs">Préférences</span></div>
+          <div>
+            <label class="small muted">Langue / Lugha</label>
+            <select id="langSelect" style="margin-top:4px">
+              <option value="fr">Français</option>
+              <option value="darija">Darija</option>
+              <option value="en">English</option>
+            </select>
+          </div>
+          <div class="row">
+            <button class="btn-ghost" id="settingsThemeBtn">🌗 Dark / Light</button>
+            <button class="btn-ghost" id="settingsNotifBtn">🔔 Activer notifications</button>
+          </div>
+          <div class="row" style="margin-top:6px">
+            <button class="btn-green btn-sm" id="backupExportBtn">📤 Export Backup JSON</button>
+            <label class="btn-ghost btn-sm" style="cursor:pointer;display:inline-flex;align-items:center">
+              📥 Import JSON <input id="backupImportIn" type="file" accept="application/json" style="display:none" />
+            </label>
+            <button class="btn-red btn-sm" id="resetDataBtn">🗑️ Reset</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<nav class="bottom-nav">
+  <button class="bnav-btn active" data-tab="dash"><span class="ico">🏠</span><span>Accueil</span></button>
+  <button class="bnav-btn" data-tab="plan"><span class="ico">📅</span><span>Plan</span></button>
+  <button class="bnav-btn" data-tab="study"><span class="ico">📚</span><span>Étude</span></button>
+  <button class="bnav-btn" data-tab="gym"><span class="ico">💪</span><span>Salle</span></button>
+  <button class="bnav-btn" data-tab="habits"><span class="ico">💧</span><span>Santé</span></button>
+  <button class="bnav-btn" data-tab="stats"><span class="ico">📊</span><span>Stats</span></button>
+  <button class="bnav-btn" data-tab="settings"><span class="ico">⚙️</span><span>Plus</span></button>
+</nav>
+
+<div class="alarm-banner" id="alarmBanner">
+  <div>
+    <div style="font-weight:800;font-size:15px" id="alarmTitle">🔔 Rappel</div>
+    <div style="font-size:12px;opacity:.85" id="alarmSub"></div>
+  </div>
+  <div class="row">
+    <button class="btn-green btn-sm" id="alarmDoneBtn">✓ Fait</button>
+    <button class="btn-amber btn-sm" id="alarmSnoozeBtn">+5 min</button>
+    <button class="btn-ghost btn-sm" style="color:#fff;border-color:rgba(255,255,255,.3)" id="alarmCloseBtn">✕</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<div class="modal-bg" id="confirmModal">
+  <div class="modal">
+    <h3 id="modalTitle">Confirmer</h3>
+    <p class="muted" id="modalMsg" style="margin:0 0 16px;font-size:14px"></p>
+    <div class="row" style="justify-content:flex-end">
+      <button class="btn-ghost btn-sm" id="modalCancelBtn">Annuler</button>
+      <button class="btn-red btn-sm" id="modalOkBtn">Confirmer</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  const STORE_KEY = 'yomtrack_v1';
+  const I18N = {
+    fr: {
+      tagline: 'Daily Life Tracker', nav_dash: 'Tableau de bord', nav_plan: 'Planning & Rappels',
+      nav_study: 'Espace Étude', nav_gym: 'La Salle & Sport', nav_habits: 'Habitudes & Santé',
+      nav_stats: 'Statistiques', nav_settings: 'Paramètres', offline_note: '100% offline • Sauvegarde auto',
+      notif: 'Rappels', score: 'Score', next_activity: 'Prochaine activité', mark_done: 'Marquer fait',
+      open_plan: 'Voir planning', mood_title: 'Humeur & Énergie', energy: 'Énergie',
+      kpi_tasks: 'Tâches du jour', kpi_study: "Étude aujourd'hui", kpi_gym: 'Tonnage séance',
+      kpi_water: 'Hydratation', quick_actions: 'Actions rapides', qa_task: 'Nouvelle tâche',
+      qa_study: 'Lancer Pomodoro', qa_gym: 'Séance La Salle', today_preview: 'Programme du jour',
+      all: 'Tout', add_activity: 'Ajouter / Modifier une activité', cancel: 'Annuler', save: 'Enregistrer',
+      templates: 'Modèles journée :', pomodoro: 'Chrono Étude / Pomodoro', today_study: "Aujourd'hui :",
+      ambient: 'Sons Focus (Offline)', subjects: 'Matières & Révisions', save_workout: 'Sauvegarder la séance',
+      rest_timer: 'Chrono Repos', gym_history: 'Historique récent', habits_title: 'Habitudes (7 derniers jours)',
+      hydration: 'Hydratation', sleep: 'Sommeil', journal: 'Journal du soir',
+      profile_goals: 'Profil & Objectifs', prefs: 'Préférences'
+    },
+    darija: {
+      tagline: 'Taba3 nharek kaml', nav_dash: 'Rra2issiya', nav_plan: 'L\'planning w rappels',
+      nav_study: 'L\'qraya', nav_gym: 'La Salle', nav_habits: 'L\'3adat w saha',
+      nav_stats: 'L\'stats', nav_settings: 'Paramètres', offline_note: 'Bla internet • Kaytsauvgarda',
+      notif: 'Rappels', score: 'Score', next_activity: 'Li jaya', mark_done: 'Dart-ha ✓',
+      open_plan: 'Chouf planning', mood_title: 'L\'mood w taqa', energy: 'Taqa',
+      kpi_tasks: 'Khdma dyal lyoum', kpi_study: 'L\'qraya lyoum', kpi_gym: 'Tonnage',
+      kpi_water: 'L\'ma', quick_actions: 'B zrba', qa_task: 'Zid tâche',
+      qa_study: 'Bda Pomodoro', qa_gym: 'Séance La Salle', today_preview: 'Bernamaj lyoum',
+      all: 'Kolchi', add_activity: 'Zid wla beddel activité', cancel: 'Cancel', save: 'Sajjel',
+      templates: 'Modèles :', pomodoro: 'Chrono L\'qraya', today_study: 'Lyoum :',
+      ambient: 'Aswat l\'focus', subjects: 'L\'mawad w révision', save_workout: 'Sajjel la séance',
+      rest_timer: 'Weqt rraha', gym_history: 'Séances li fato', habits_title: 'L\'3adat (7 yam)',
+      hydration: 'Chrob l\'ma', sleep: 'N3ass', journal: 'Journal dyal lil',
+      profile_goals: 'L\'profil w goals', prefs: 'Khayarat'
+    },
+    en: {
+      tagline: 'Daily Life Tracker', nav_dash: 'Dashboard', nav_plan: 'Schedule & Alarms',
+      nav_study: 'Study Hub', nav_gym: 'Gym & Sport', nav_habits: 'Habits & Health',
+      nav_stats: 'Statistics', nav_settings: 'Settings', offline_note: '100% offline • Auto-saved',
+      notif: 'Alarms', score: 'Score', next_activity: 'Next activity', mark_done: 'Mark done',
+      open_plan: 'Open schedule', mood_title: 'Mood & Energy', energy: 'Energy',
+      kpi_tasks: 'Tasks today', kpi_study: 'Study today', kpi_gym: 'Session volume',
+      kpi_water: 'Hydration', quick_actions: 'Quick actions', qa_task: 'New task',
+      qa_study: 'Start Pomodoro', qa_gym: 'Gym workout', today_preview: "Today's plan",
+      all: 'All', add_activity: 'Add / Edit activity', cancel: 'Cancel', save: 'Save',
+      templates: 'Day templates:', pomodoro: 'Study Pomodoro Timer', today_study: 'Today:',
+      ambient: 'Focus Sounds (Offline)', subjects: 'Subjects & Revision', save_workout: 'Save workout',
+      rest_timer: 'Rest Timer', gym_history: 'Recent history', habits_title: 'Habits (Last 7 days)',
+      hydration: 'Hydration', sleep: 'Sleep', journal: 'Evening journal',
+      profile_goals: 'Profile & Goals', prefs: 'Preferences'
+    }
+  };
+
+  const TEMPLATES = {
+    study_gym: [
+      ['Réveil & Hydratation', '07:30', 'sante'],
+      ['Session Deep Work', '09:00', 'etude'],
+      ['Déjeuner protéiné', '13:00', 'sante'],
+      ['Révision exercices', '15:00', 'etude'],
+      ['La Salle (Musculation)', '18:00', 'sport'],
+      ['Lecture & Journal', '22:00', 'perso']
+    ],
+    exam: [
+      ['Révision chapitre clé', '08:00', 'etude'],
+      ['Annales / QCM chronométré', '10:30', 'etude'],
+      ['Pause déjeuner & marche', '13:00', 'sante'],
+      ['Correction erreurs', '15:00', 'etude'],
+      ['Cardio léger / stretching', '18:30', 'sport'],
+      ['Relecture fiches', '21:00', 'etude']
+    ],
+    weekend: [
+      ['Petit-déjeuner tranquille', '09:30', 'sante'],
+      ['Sport plein air / Full Body', '11:30', 'sport'],
+      ['Projet perso / Lecture', '15:30', 'perso'],
+      ['Préparation semaine', '19:30', 'travail']
+    ]
+  };
+
+  const SPLITS = {
+    Push: [
+      ['Développé couché', 4, 8, 60],
+      ['Développé incliné haltères', 3, 10, 22],
+      ['Élévations latérales', 4, 14, 10],
+      ['Dips / Triceps poulie', 3, 12, 25]
+    ],
+    Pull: [
+      ['Tractions / Tirage vertical', 4, 10, 50],
+      ['Rowing barre', 4, 8, 55],
+      ['Face pull', 3, 15, 18],
+      ['Curl haltères', 3, 12, 14]
+    ],
+    Legs: [
+      ['Squat', 4, 8, 80],
+      ['Presse à cuisses', 3, 12, 120],
+      ['Soulevé de terre jambes tendues', 3, 10, 60],
+      ['Mollets debout', 4, 15, 40]
+    ],
+    'Full Body': [
+      ['Squat goblet', 3, 12, 24],
+      ['Pompes / Bench', 3, 12, 50],
+      ['Rowing haltère', 3, 10, 24],
+      ['Gainage planche (sec)', 3, 45, 0]
+    ],
+    Cardio: [
+      ['Tapis / Course (min)', 1, 25, 0],
+      ['Corde à sauter (rounds)', 5, 2, 0],
+      ['Abdos crunch', 3, 20, 0]
+    ]
+  };
+
+  const uid = () => Math.random().toString(36).slice(2, 9);
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+  const localDate = (d = new Date()) => {
+    const y = d.getFullYear(), m = String(d.getMonth() + 1).padStart(2, '0'), day = String(d.getDate()).padStart(2, '0');
+    return `${y}-${m}-${day}`;
+  };
+  const lastNDays = n => {
+    const arr = [];
+    for (let i = n - 1; i >= 0; i--) { const d = new Date(); d.setDate(d.getDate() - i); arr.push(localDate(d)); }
+    return arr;
+  };
+  const nowHHMM = () => {
+    const d = new Date();
+    return `${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
+  };
+
+  const defaultState = () => {
+    const t = localDate();
+    return {
+      lang: 'fr', theme: 'dark',
+      profile: { name: 'Champion', waterGoal: 2500, studyGoal: 120, sleepGoal: 8 },
+      mood: { level: 'good', energy: 4, date: t },
+      tasks: [
+        { id: uid(), title: 'Réveil & 500ml eau', time: '07:30', cat: 'sante', done: true, notifiedDate: '' },
+        { id: uid(), title: 'Session Étude Deep Work', time: '09:30', cat: 'etude', done: false, notifiedDate: '' },
+        { id: uid(), title: 'Déjeuner équilibré', time: '13:00', cat: 'sante', done: false, notifiedDate: '' },
+        { id: uid(), title: 'La Salle — Push Day', time: '18:00', cat: 'sport', done: false, notifiedDate: '' },
+        { id: uid(), title: 'Révision du soir', time: '20:30', cat: 'etude', done: false, notifiedDate: '' }
+      ],
+      subjects: [
+        { id: uid(), name: 'Mathématiques — Chapitre 3', done: false },
+        { id: uid(), name: 'Anglais — Vocabulaire', done: true }
+      ],
+      studyLog: { [t]: 25 },
+      activeSplit: 'Push',
+      exercises: SPLITS.Push.map(([name, sets, reps, weight]) => ({ id: uid(), name, sets, reps, weight })),
+      prs: { 'développé couché': 60, squat: 80 },
+      workoutHistory: [],
+      habits: [
+        { id: uid(), name: 'Boire 2.5L eau', days: { [t]: false } },
+        { id: uid(), name: 'Étude 2h min', days: { [t]: false } },
+        { id: uid(), name: 'Lecture 15 min', days: { [t]: true } }
+      ],
+      water: { [t]: 500 },
+      sleep: { [t]: { hours: 7.5, quality: 4 } },
+      journal: { [t]: '' },
+      taskHistory: {}
+    };
+  };
+
+  let state = (() => {
+    try {
+      const saved = JSON.parse(localStorage.getItem(STORE_KEY));
+      if (saved && saved.tasks) return { ...defaultState(), ...saved };
+    } catch (_) {}
+    return defaultState();
+  })();
+
+  const save = () => {
+    const t = localDate();
+    const done = state.tasks.filter(x => x.done).length;
+    state.taskHistory[t] = { done, total: state.tasks.length };
+    localStorage.setItem(STORE_KEY, JSON.stringify(state));
+  };
+
+  const tr = key => (I18N[state.lang] && I18N[state.lang][key]) || I18N.fr[key] || key;
+
+  function applyLangAndTheme() {
+    document.documentElement.setAttribute('data-theme', state.theme);
+    document.querySelectorAll('[data-i18n]').forEach(el => { el.textContent = tr(el.dataset.i18n); });
+    document.getElementById('langSelect').value = state.lang;
+    document.getElementById('sidebarGreeting').textContent = `Salam ${state.profile.name} 👋`;
+    updatePageTitle();
+  }
+
+  let currentTab = 'dash';
+  const tabTitleKeys = {
+    dash: 'nav_dash', plan: 'nav_plan', study: 'nav_study',
+    gym: 'nav_gym', habits: 'nav_habits', stats: 'nav_stats', settings: 'nav_settings'
+  };
+  function updatePageTitle() {
+    document.getElementById('pageTitle').textContent = tr(tabTitleKeys[currentTab] || 'nav_dash');
+  }
+  function goTab(tab) {
+    currentTab = tab;
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    document.getElementById(`sec-${tab}`).classList.add('active');
+    document.querySelectorAll('[data-tab]').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+    updatePageTitle();
+    renderAll();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  // Toast & Modal
+  let toastTimer = null;
+  function toast(msg) {
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
+  }
+  let modalCb = null;
+  function showConfirm(title, msg, cb) {
+    document.getElementById('modalTitle').textContent = title;
+    document.getElementById('modalMsg').textContent = msg;
+    modalCb = cb;
+    document.getElementById('confirmModal').classList.add('show');
+  }
+  document.getElementById('modalCancelBtn').onclick = () => document.getElementById('confirmModal').classList.remove('show');
+  document.getElementById('modalOkBtn').onclick = () => {
+    document.getElementById('confirmModal').classList.remove('show');
+    if (modalCb) modalCb();
+  };
+
+  // Web Audio Engine
+  let audioCtx = null;
+  function getCtx() {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    return audioCtx;
+  }
+  function playChime() {
+    try {
+      const ctx = getCtx(), now = ctx.currentTime;
+      [523.25, 659.25, 783.99].forEach((freq, i) => {
+        const osc = ctx.createOscillator(), g = ctx.createGain();
+        osc.type = 'triangle'; osc.frequency.value = freq;
+        g.gain.setValueAtTime(0.001, now + i * 0.14);
+        g.gain.exponentialRampToValueAtTime(0.16, now + i * 0.14 + 0.03);
+        g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.14 + 0.45);
+        osc.connect(g); g.connect(ctx.destination);
+        osc.start(now + i * 0.14); osc.stop(now + i * 0.14 + 0.5);
+      });
+    } catch (_) {}
+  }
+  function playBeep() {
+    try {
+      const ctx = getCtx(), now = ctx.currentTime;
+      for (let i = 0; i < 3; i++) {
+        const o = ctx.createOscillator(), g = ctx.createGain();
+        o.frequency.value = 880; o.type = 'sine';
+        g.gain.setValueAtTime(0.12, now + i * 0.18);
+        g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.18 + 0.12);
+        o.connect(g); g.connect(ctx.destination);
+        o.start(now + i * 0.18); o.stop(now + i * 0.18 + 0.13);
+      }
+    } catch (_) {}
+  }
+
+  let soundNode = null, soundGain = null, activeSound = 'off';
+  function stopAmbient() {
+    if (soundNode) {
+      if (Array.isArray(soundNode)) soundNode.forEach(n => { try { n.stop(); } catch (_) {} });
+      else try { soundNode.stop(); } catch (_) {}
+      soundNode = null;
+    }
+  }
+  function setAmbient(type) {
+    stopAmbient();
+    activeSound = type;
+    if (type === 'off') return;
+    try {
+      const ctx = getCtx();
+      soundGain = ctx.createGain();
+      soundGain.gain.value = (Number(document.getElementById('soundVol').value) / 100) * 0.22;
+      soundGain.connect(ctx.destination);
+
+      if (type === 'white' || type === 'rain') {
+        const buf = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate);
+        const data = buf.getChannelData(0);
+        let b0=0,b1=0,b2=0,b3=0,b4=0,b5=0,b6=0;
+        for (let i = 0; i < data.length; i++) {
+          const w = Math.random() * 2 - 1;
+          if (type === 'white') data[i] = w * 0.5;
+          else {
+            b0 = 0.99886*b0 + w*0.0555179; b1 = 0.99332*b1 + w*0.0750759;
+            b2 = 0.96900*b2 + w*0.1538520; b3 = 0.86650*b3 + w*0.3104856;
+            b4 = 0.55000*b4 + w*0.5329522; b5 = -0.7616*b5 - w*0.0168980;
+            data[i] = (b0+b1+b2+b3+b4+b5+b6+w*0.5362) * 0.08; b6 = w*0.115926;
+          }
+        }
+        const src = ctx.createBufferSource(); src.buffer = buf; src.loop = true;
+        if (type === 'rain') {
+          const flt = ctx.createBiquadFilter(); flt.type = 'lowpass'; flt.frequency.value = 1100;
+          src.connect(flt); flt.connect(soundGain);
+        } else src.connect(soundGain);
+        src.start(); soundNode = src;
+      } else if (type === 'focus40') {
+        const o1 = ctx.createOscillator(), o2 = ctx.createOscillator();
+        const p1 = ctx.createStereoPanner ? ctx.createStereoPanner() : null;
+        const p2 = ctx.createStereoPanner ? ctx.createStereoPanner() : null;
+        o1.frequency.value = 200; o2.frequency.value = 240;
+        o1.type = 'sine'; o2.type = 'sine';
+        if (p1 && p2) { p1.pan.value = -0.7; p2.pan.value = 0.7; o1.connect(p1); p1.connect(soundGain); o2.connect(p2); p2.connect(soundGain); }
+        else { o1.connect(soundGain); o2.connect(soundGain); }
+        o1.start(); o2.start(); soundNode = [o1, o2];
+      }
+    } catch (_) {}
+  }
+
+  // Notifications
+  function requestNotif() {
+    if (!('Notification' in window)) return toast('Notifications non supportées ici');
+    Notification.requestPermission().then(p => toast(p === 'granted' ? 'Rappels activés 🔔' : 'Permission refusée'));
+  }
+
+  let ringingTaskId = null;
+  function triggerAlarm(task) {
+    ringingTaskId = task.id;
+    playChime();
+    document.getElementById('alarmTitle').textContent = `🔔 ${task.title}`;
+    document.getElementById('alarmSub').textContent = `${task.time} • ${task.cat.toUpperCase()}`;
+    document.getElementById('alarmBanner').classList.add('show');
+    if ('Notification' in window && Notification.permission === 'granted') {
+      try { new Notification(`YomTrack — ${task.time}`, { body: task.title }); } catch (_) {}
+    }
+  }
+  document.getElementById('alarmDoneBtn').onclick = () => {
+    const t = state.tasks.find(x => x.id === ringingTaskId);
+    if (t) { t.done = true; save(); renderAll(); }
+    document.getElementById('alarmBanner').classList.remove('show');
+  };
+  document.getElementById('alarmSnoozeBtn').onclick = () => {
+    const t = state.tasks.find(x => x.id === ringingTaskId);
+    if (t) {
+      const d = new Date(Date.now() + 5 * 60000);
+      t.time = `${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
+      t.notifiedDate = '';
+      save(); renderAll(); toast(`Snoozé → ${t.time}`);
+    }
+    document.getElementById('alarmBanner').classList.remove('show');
+  };
+  document.getElementById('alarmCloseBtn').onclick = () => document.getElementById('alarmBanner').classList.remove('show');
+
+  // Clock + Reminder loop
+  function tickClock() {
+    const d = new Date();
+    document.getElementById('liveClock').textContent = d.toLocaleTimeString('fr-FR');
+    document.getElementById('todayLabel').textContent = d.toLocaleDateString('fr-FR', { weekday:'long', day:'numeric', month:'long', year:'numeric' });
+    const hhmm = nowHHMM(), td = localDate();
+    for (const task of state.tasks) {
+      if (!task.done && task.time === hhmm && task.notifiedDate !== td) {
+        task.notifiedDate = td; save(); triggerAlarm(task);
+      }
+    }
+  }
+  setInterval(tickClock, 1000);
+
+  // Rendering helpers
+  const catLabel = c => ({ etude:'📚 Étude', sport:'💪 Sport', travail:'💼 Travail', sante:'🥗 Santé', perso:'🌙 Perso' }[c] || c);
+  const calcTonnage = () => state.exercises.reduce((s, e) => s + (Number(e.sets)||0) * (Number(e.reps)||0) * (Number(e.weight)||0), 0);
+  function calcStreak(habit) {
+    let st = 0; const d = new Date();
+    for (let i = 0; i < 60; i++) {
+      const k = localDate(d);
+      if (habit.days && habit.days[k]) { st++; d.setDate(d.getDate() - 1); }
+      else if (i === 0) { d.setDate(d.getDate() - 1); }
+      else break;
+    }
+    return st;
+  }
+
+  function renderDashboard() {
+    const td = localDate();
+    const total = state.tasks.length, done = state.tasks.filter(x => x.done).length;
+    const studyM = state.studyLog[td] || 0;
+    const waterM = state.water[td] || 0;
+    const tPct = total ? done / total : 0;
+    const sPct = Math.min(1, studyM / Math.max(1, state.profile.studyGoal));
+    const wPct = Math.min(1, waterM / Math.max(1, state.profile.waterGoal));
+    const score = Math.round((tPct * 0.5 + sPct * 0.3 + wPct * 0.2) * 100);
+
+    document.getElementById('dashScorePct').textContent = `${score}%`;
+    document.getElementById('dashRing').style.strokeDashoffset = 326.7 * (1 - score / 100);
+
+    const sorted = [...state.tasks].filter(x => !x.done).sort((a,b) => a.time.localeCompare(b.time));
+    const nowM = new Date().getHours() * 60 + new Date().getMinutes();
+    const next = sorted.find(x => {
+      const [h, m] = x.time.split(':').map(Number);
+      return (h * 60 + m) >= nowM;
+    }) || sorted[0];
+
+    const btn = document.getElementById('nextTaskDoneBtn');
+    if (next) {
+      const [h, m] = next.time.split(':').map(Number);
+      const diff = (h * 60 + m) - nowM;
+      const cd = diff > 0 ? `dans ${Math.floor(diff/60) ? Math.floor(diff/60)+'h ' : ''}${diff%60}m` : 'Maintenant / En retard';
+      document.getElementById('nextTaskTitle').textContent = next.title;
+      document.getElementById('nextTaskMeta').textContent = `${next.time} • ${catLabel(next.cat)} • ${cd}`;
+      btn.style.display = 'inline-flex';
+      btn.onclick = () => { next.done = true; save(); renderAll(); toast('Bravo ! Tâche terminée ✓'); };
+    } else {
+      document.getElementById('nextTaskTitle').textContent = 'Tout est terminé 🎉';
+      document.getElementById('nextTaskMeta').textContent = 'Journée complète';
+      btn.style.display = 'none';
+    }
+
+    document.getElementById('kpiTasks').textContent = `${done}/${total}`;
+    document.getElementById('kpiTasksSub').textContent = `${Math.round(tPct * 100)}%`;
+    document.getElementById('kpiStudy').textContent = `${studyM}m`;
+    document.getElementById('kpiStudySub').textContent = `Objectif: ${state.profile.studyGoal}m`;
+    document.getElementById('kpiGym').textContent = `${Math.round(calcTonnage())} kg`;
+    document.getElementById('kpiGymSub').textContent = state.activeSplit;
+    document.getElementById('kpiWater').textContent = `${waterM} ml`;
+    document.getElementById('kpiWaterSub').textContent = `/ ${state.profile.waterGoal} ml`;
+
+    document.querySelectorAll('.mood-btn').forEach(b => b.classList.toggle('selected', b.dataset.mood === state.mood.level));
+    document.getElementById('energySlider').value = state.mood.energy || 3;
+    document.getElementById('energyVal').textContent = `${state.mood.energy || 3}/5`;
+
+    const dashList = document.getElementById('dashTaskList');
+    const preview = [...state.tasks].sort((a,b) => a.time.localeCompare(b.time)).slice(0, 5);
+    dashList.innerHTML = preview.length ? preview.map(taskRowHtml).join('') : `<div class="muted small">Aucune activité pour le moment.</div>`;
+    bindTaskEvents(dashList);
+  }
+
+  const taskRowHtml = t => `
+    <div class="task-item ${t.done ? 'done' : ''}">
+      <button class="task-check ${t.done ? 'checked' : ''}" data-act="toggle" data-id="${t.id}">${t.done ? '✓' : ''}</button>
+      <div class="task-time">${esc(t.time)}</div>
+      <div class="task-body">
+        <div class="task-title">${esc(t.title)}</div>
+        <span class="badge cat-${t.cat}" style="margin-top:4px">${catLabel(t.cat)}</span>
+      </div>
+      <div class="row" style="gap:5px;flex-wrap:nowrap">
+        <button class="btn-ghost btn-sm" data-act="edit" data-id="${t.id}">✏️</button>
+        <button class="btn-red btn-sm" data-act="del" data-id="${t.id}">🗑️</button>
+      </div>
+    </div>`;
+
+  function bindTaskEvents(container) {
+    container.querySelectorAll('[data-act]').forEach(btn => {
+      btn.onclick = () => {
+        const id = btn.dataset.id, act = btn.dataset.act;
+        const t = state.tasks.find(x => x.id === id);
+        if (!t) return;
+        if (act === 'toggle') { t.done = !t.done; save(); renderAll(); }
+        else if (act === 'edit') {
+          goTab('plan');
+          document.getElementById('taskEditId').value = t.id;
+          document.getElementById('taskTitleIn').value = t.title;
+          document.getElementById('taskTimeIn').value = t.time;
+          document.getElementById('taskCatIn').value = t.cat;
+          document.getElementById('taskCancelEdit').style.display = 'inline-block';
+          document.getElementById('taskTitleIn').focus();
+        } else if (act === 'del') {
+          state.tasks = state.tasks.filter(x => x.id !== id); save(); renderAll(); toast('Supprimé');
+        }
+      };
+    });
+  }
+
+  function renderPlan() {
+    const q = (document.getElementById('taskSearch').value || '').toLowerCase();
+    const f = document.getElementById('taskFilter').value;
+    const list = state.tasks
+      .filter(x => (f === 'all' || x.cat === f) && x.title.toLowerCase().includes(q))
+      .sort((a,b) => a.time.localeCompare(b.time));
+    const el = document.getElementById('planList');
+    el.innerHTML = list.length ? list.map(taskRowHtml).join('') : `<div class="muted small">Rien ne correspond au filtre.</div>`;
+    bindTaskEvents(el);
+  }
+
+  // Pomodoro
+  let pomoFocus = 25, pomoBreak = 5, pomoLeft = 25 * 60, pomoTotal = 25 * 60, pomoInt = null, pomoIsBreak = false;
+  function renderPomo() {
+    const m = String(Math.floor(pomoLeft / 60)).padStart(2, '0');
+    const s = String(pomoLeft % 60).padStart(2, '0');
+    document.getElementById('pomoDisplay').textContent = `${m}:${s}`;
+    document.getElementById('pomoRing').style.strokeDashoffset = 527.8 * (1 - pomoLeft / Math.max(1, pomoTotal));
+    document.getElementById('studyTodayMins').textContent = `${state.studyLog[localDate()] || 0} min`;
+  }
+  function renderSubjects() {
+    const el = document.getElementById('subjectList');
+    el.innerHTML = state.subjects.length ? state.subjects.map(s => `
+      <div class="task-item ${s.done ? 'done' : ''}" style="padding:9px 12px">
+        <button class="task-check ${s.done ? 'checked' : ''}" data-sact="tgl" data-id="${s.id}">${s.done ? '✓' : ''}</button>
+        <div class="task-body"><div class="task-title">${esc(s.name)}</div></div>
+        <button class="btn-red btn-sm" data-sact="del" data-id="${s.id}">✕</button>
+      </div>`).join('') : `<div class="muted small">Ajoute tes matières à réviser.</div>`;
+    el.querySelectorAll('[data-sact]').forEach(b => {
+      b.onclick = () => {
+        const s = state.subjects.find(x => x.id === b.dataset.id);
+        if (b.dataset.sact === 'tgl' && s) s.done = !s.done;
+        else state.subjects = state.subjects.filter(x => x.id !== b.dataset.id);
+        save(); renderSubjects();
+      };
+    });
+  }
+
+  // Gym
+  function renderGym() {
+    document.querySelectorAll('#splitBtns [data-split]').forEach(b => b.classList.toggle('active', b.dataset.split === state.activeSplit));
+    document.getElementById('tonnageBadge').textContent = `Tonnage: ${Math.round(calcTonnage())} kg`;
+    const el = document.getElementById('exerciseList');
+    el.innerHTML = state.exercises.map(ex => `
+      <div class="exercise-row">
+        <div class="ex-name"><strong style="font-size:14px">${esc(ex.name)}</strong><div class="small muted">PR: ${state.prs[ex.name.toLowerCase()] || 0} kg</div></div>
+        <div><label class="small muted">Sets</label><input type="number" min="0" value="${ex.sets}" data-exid="${ex.id}" data-field="sets" /></div>
+        <div><label class="small muted">Reps</label><input type="number" min="0" value="${ex.reps}" data-exid="${ex.id}" data-field="reps" /></div>
+        <div><label class="small muted">Kg</label><input type="number" step="0.5" min="0" value="${ex.weight}" data-exid="${ex.id}" data-field="weight" /></div>
+        <button class="btn-red btn-sm" data-exdel="${ex.id}">✕</button>
+      </div>`).join('');
+    el.querySelectorAll('input[data-exid]').forEach(inp => {
+      inp.oninput = () => {
+        const ex = state.exercises.find(x => x.id === inp.dataset.exid);
+        if (!ex) return;
+        ex[inp.dataset.field] = Number(inp.value) || 0;
+        document.getElementById('tonnageBadge').textContent = `Tonnage: ${Math.round(calcTonnage())} kg`;
+        save();
+      };
+    });
+    el.querySelectorAll('[data-exdel]').forEach(b => {
+      b.onclick = () => { state.exercises = state.exercises.filter(x => x.id !== b.dataset.exdel); save(); renderGym(); };
+    });
+
+    const hist = document.getElementById('workoutHistoryList');
+    hist.innerHTML = state.workoutHistory.length
+      ? state.workoutHistory.slice(0, 5).map(w => `
+          <div class="task-item" style="padding:9px 12px">
+            <div class="task-body">
+              <div class="task-title">${esc(w.split)} — ${Math.round(w.tonnage)} kg</div>
+              <div class="small muted">${esc(w.date)} • ${w.count} exercices</div>
+            </div>
+          </div>`).join('')
+      : `<div class="muted small">Aucune séance sauvegardée.</div>`;
+  }
+
+  let restLeft = 60, restInt = null;
+  function updateRestDisplay() {
+    document.getElementById('restDisplay').textContent = `${String(Math.floor(restLeft/60)).padStart(2,'0')}:${String(restLeft%60).padStart(2,'0')}`;
+  }
+
+  // Habits & Health
+  function renderHabits() {
+    const td = localDate(), days = lastNDays(7);
+    const el = document.getElementById('habitList');
+    el.innerHTML = state.habits.length ? state.habits.map(h => `
+      <div class="habit-row">
+        <div>
+          <div style="font-weight:700;font-size:14px">${esc(h.name)}</div>
+          <div class="small muted">🔥 ${calcStreak(h)}j streak</div>
+        </div>
+        <div class="dots">
+          ${days.map(d => {
+            const on = h.days && h.days[d];
+            return `<button class="dot ${on ? 'on' : ''}" data-hid="${h.id}" data-day="${d}" title="${d}">${d.slice(-2)}</button>`;
+          }).join('')}
+        </div>
+        <button class="btn-red btn-sm" data-hdel="${h.id}">✕</button>
+      </div>`).join('') : `<div class="muted small">Ajoute une habitude à suivre.</div>`;
+
+    el.querySelectorAll('.dot').forEach(b => {
+      b.onclick = () => {
+        const h = state.habits.find(x => x.id === b.dataset.hid);
+        if (!h) return;
+        h.days = h.days || {};
+        h.days[b.dataset.day] = !h.days[b.dataset.day];
+        save(); renderHabits();
+      };
+    });
+    el.querySelectorAll('[data-hdel]').forEach(b => {
+      b.onclick = () => { state.habits = state.habits.filter(x => x.id !== b.dataset.hdel); save(); renderHabits(); };
+    });
+
+    const w = state.water[td] || 0, g = Math.max(1, state.profile.waterGoal);
+    const wp = Math.min(100, Math.round((w / g) * 100));
+    document.getElementById('waterValBig').textContent = `${w} ml`;
+    document.getElementById('waterGoalLabel').textContent = `Objectif: ${g} ml`;
+    document.getElementById('waterPctBadge').textContent = `${wp}%`;
+    document.getElementById('waterBar').style.width = `${wp}%`;
+
+    const sl = state.sleep[td] || { hours: '', quality: 4 };
+    document.getElementById('sleepHoursIn').value = sl.hours;
+    document.getElementById('sleepQualIn').value = sl.quality;
+    document.getElementById('journalIn').value = state.journal[td] || '';
+  }
+
+  // Stats SVG Bar Charts & Heatmap
+  function makeBarChart(containerId, labels, values, maxVal, color) {
+    const W = 420, H = 165, pad = 28, bw = (W - pad * 2) / labels.length;
+    const max = Math.max(maxVal, ...values, 1);
+    const bars = values.map((v, i) => {
+      const h = Math.round((v / max) * (H - 52));
+      const x = pad + i * bw + bw * 0.2;
+      const y = H - 28 - h;
+      return `<rect x="${x}" y="${y}" width="${bw * 0.6}" height="${Math.max(2, h)}" rx="6" fill="${color}" opacity="0.9"/>
+              <text x="${x + bw*0.3}" y="${y - 5}" text-anchor="middle" fill="var(--muted)" font-size="10">${v}</text>
+              <text x="${x + bw*0.3}" y="${H - 10}" text-anchor="middle" fill="var(--muted)" font-size="10">${labels[i]}</text>`;
+    }).join('');
+    document.getElementById(containerId).innerHTML = `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto">${bars}</svg>`;
+  }
+
+  function renderStats() {
+    const d7 = lastNDays(7), labels = d7.map(d => d.slice(8));
+    const studyVals = d7.map(d => state.studyLog[d] || 0);
+    const taskVals = d7.map(d => {
+      const h = state.taskHistory[d];
+      return h && h.total ? Math.round((h.done / h.total) * 100) : 0;
+    });
+    const avgS = Math.round(studyVals.reduce((a,b)=>a+b,0) / 7);
+    const activeDays = taskVals.filter(v => v > 0);
+    const avgT = activeDays.length ? Math.round(activeDays.reduce((a,b)=>a+b,0) / activeDays.length) : 0;
+    const bestSt = state.habits.reduce((m, h) => Math.max(m, calcStreak(h)), 0);
+
+    document.getElementById('statAvgStudy').textContent = `${avgS}m`;
+    document.getElementById('statAvgTask').textContent = `${avgT}%`;
+    document.getElementById('statWorkouts').textContent = state.workoutHistory.length;
+    document.getElementById('statBestStreak').textContent = `${bestSt}j`;
+
+    makeBarChart('chartStudy', labels, studyVals, state.profile.studyGoal, '#6366f1');
+    makeBarChart('chartTasks', labels, taskVals, 100, '#10b981');
+
+    const d28 = lastNDays(28);
+    document.getElementById('heatmap').innerHTML = d28.map(d => {
+      let pts = 0;
+      if ((state.studyLog[d] || 0) >= 25) pts++;
+      if ((state.water[d] || 0) >= state.profile.waterGoal * 0.5) pts++;
+      const th = state.taskHistory[d]; if (th && th.total && th.done / th.total >= 0.5) pts++;
+      if (state.habits.some(h => h.days && h.days[d])) pts++;
+      return `<div class="hm-cell ${pts ? 'hm-' + pts : ''}" title="${d}: niveau ${pts}/4">${d.slice(8)}</div>`;
+    }).join('');
+  }
+
+  function renderSettings() {
+    document.getElementById('setName').value = state.profile.name;
+    document.getElementById('setWaterGoal').value = state.profile.waterGoal;
+    document.getElementById('setStudyGoal').value = state.profile.studyGoal;
+    document.getElementById('setSleepGoal').value = state.profile.sleepGoal;
+  }
+
+  function renderAll() {
+    applyLangAndTheme();
+    renderDashboard();
+    renderPlan();
+    renderPomo();
+    renderSubjects();
+    renderGym();
+    renderHabits();
+    renderStats();
+    renderSettings();
+  }
+
+  // Event Bindings
+  document.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => goTab(b.dataset.tab));
+  document.querySelectorAll('[data-goto]').forEach(b => b.onclick = () => goTab(b.dataset.goto));
+
+  document.getElementById('themeBtn').onclick =
+  document.getElementById('settingsThemeBtn').onclick = () => {
+    state.theme = state.theme === 'dark' ? 'light' : 'dark'; save(); applyLangAndTheme(); renderStats();
+  };
+  document.getElementById('notifTopBtn').onclick =
+  document.getElementById('settingsNotifBtn').onclick = requestNotif;
+
+  document.querySelectorAll('.mood-btn').forEach(b => {
+    b.onclick = () => { state.mood.level = b.dataset.mood; state.mood.date = localDate(); save(); renderDashboard(); };
+  });
+  document.getElementById('energySlider').oninput = e => {
+    state.mood.energy = Number(e.target.value);
+    document.getElementById('energyVal').textContent = `${state.mood.energy}/5`; save();
+  };
+  document.getElementById('qaWaterBtn').onclick = () => {
+    const td = localDate(); state.water[td] = (state.water[td] || 0) + 250; save(); renderAll(); toast('+250 ml 💧');
+  };
+
+  // Planning Form
+  document.getElementById('taskForm').onsubmit = e => {
+    e.preventDefault();
+    const editId = document.getElementById('taskEditId').value;
+    const title = document.getElementById('taskTitleIn').value.trim();
+    const time = document.getElementById('taskTimeIn').value;
+    const cat = document.getElementById('taskCatIn').value;
+    if (!title) return;
+    if (editId) {
+      const t = state.tasks.find(x => x.id === editId);
+      if (t) { t.title = title; t.time = time; t.cat = cat; t.notifiedDate = ''; }
+      toast('Tâche modifiée');
+    } else {
+      state.tasks.push({ id: uid(), title, time, cat, done: false, notifiedDate: '' });
+      toast('Tâche ajoutée ✓');
+    }
+    e.target.reset();
+    document.getElementById('taskEditId').value = '';
+    document.getElementById('taskTimeIn').value = '09:00';
+    document.getElementById('taskCancelEdit').style.display = 'none';
+    save(); renderAll();
+  };
+  document.getElementById('taskCancelEdit').onclick = () => {
+    document.getElementById('taskForm').reset();
+    document.getElementById('taskEditId').value = '';
+    document.getElementById('taskCancelEdit').style.display = 'none';
+  };
+  document.querySelectorAll('[data-preset]').forEach(b => {
+    b.onclick = () => {
+      const [title, time, cat] = b.dataset.preset.split('|');
+      state.tasks.push({ id: uid(), title, time, cat, done: false, notifiedDate: '' });
+      save(); renderAll(); toast(`Ajouté: ${title}`);
+    };
+  });
+  document.querySelectorAll('[data-template]').forEach(b => {
+    b.onclick = () => {
+      const items = TEMPLATES[b.dataset.template] || [];
+      showConfirm('Appliquer le modèle ?', 'Les tâches actuelles seront remplacées par ce modèle.', () => {
+        state.tasks = items.map(([title, time, cat]) => ({ id: uid(), title, time, cat, done: false, notifiedDate: '' }));
+        save(); renderAll(); toast('Modèle chargé');
+      });
+    };
+  });
+  document.getElementById('taskSearch').oninput = renderPlan;
+  document.getElementById('taskFilter').onchange = renderPlan;
+
+  // Pomodoro Events
+  document.querySelectorAll('[data-pomo]').forEach(b => {
+    b.onclick = () => {
+      clearInterval(pomoInt); pomoInt = null; pomoIsBreak = false;
+      const [f, br, label] = b.dataset.pomo.split('|');
+      pomoFocus = Number(f); pomoBreak = Number(br);
+      pomoLeft = pomoTotal = pomoFocus * 60;
+      document.querySelectorAll('[data-pomo]').forEach(x => x.classList.toggle('active', x === b));
+      document.getElementById('pomoModeBadge').textContent = label;
+      document.getElementById('pomoStatus').textContent = 'Prêt';
+      renderPomo();
+    };
+  });
+  document.getElementById('pomoStartBtn').onclick = () => {
+    if (pomoInt) return;
+    document.getElementById('pomoStatus').textContent = pomoIsBreak ? 'Pause' : 'En cours...';
+    pomoInt = setInterval(() => {
+      if (pomoLeft > 0) { pomoLeft--; renderPomo(); }
+      else {
+        clearInterval(pomoInt); pomoInt = null; playChime();
+        if (!pomoIsBreak && pomoBreak > 0) {
+          const td = localDate(); state.studyLog[td] = (state.studyLog[td] || 0) + pomoFocus; save();
+          pomoIsBreak = true; pomoLeft = pomoTotal = pomoBreak * 60;
+          document.getElementById('pomoStatus').textContent = 'Pause !';
+          toast(`Session +${pomoFocus}m enregistrée 🎉`);
+        } else {
+          if (!pomoIsBreak) { const td = localDate(); state.studyLog[td] = (state.studyLog[td] || 0) + pomoFocus; save(); }
+          pomoIsBreak = false; pomoLeft = pomoTotal = pomoFocus * 60;
+          document.getElementById('pomoStatus').textContent = 'Terminé';
+        }
+        renderAll();
+      }
+    }, 1000);
+  };
+  document.getElementById('pomoPauseBtn').onclick = () => { clearInterval(pomoInt); pomoInt = null; document.getElementById('pomoStatus').textContent = 'Pause'; };
+  document.getElementById('pomoResetBtn').onclick = () => { clearInterval(pomoInt); pomoInt = null; pomoIsBreak = false; pomoLeft = pomoTotal = pomoFocus * 60; document.getElementById('pomoStatus').textContent = 'Prêt'; renderPomo(); };
+
+  document.querySelectorAll('[data-sound]').forEach(b => {
+    b.onclick = () => {
+      document.querySelectorAll('[data-sound]').forEach(x => x.classList.toggle('active', x === b));
+      setAmbient(b.dataset.sound);
+    };
+  });
+  document.getElementById('soundVol').oninput = e => {
+    if (soundGain) soundGain.gain.value = (Number(e.target.value) / 100) * 0.22;
+  };
+  document.getElementById('subjectForm').onsubmit = e => {
+    e.preventDefault();
+    const v = document.getElementById('subjectIn').value.trim();
+    if (!v) return;
+    state.subjects.push({ id: uid(), name: v, done: false });
+    e.target.reset(); save(); renderSubjects();
+  };
+
+  // Gym Events
+  document.querySelectorAll('#splitBtns [data-split]').forEach(b => {
+    b.onclick = () => {
+      state.activeSplit = b.dataset.split;
+      state.exercises = (SPLITS[state.activeSplit] || []).map(([name, sets, reps, weight]) => ({ id: uid(), name, sets, reps, weight }));
+      save(); renderGym(); renderDashboard();
+    };
+  });
+  document.getElementById('exAddForm').onsubmit = e => {
+    e.preventDefault();
+    const name = document.getElementById('exNameIn').value.trim();
+    const weight = Number(document.getElementById('exWeightIn').value) || 0;
+    if (!name) return;
+    state.exercises.push({ id: uid(), name, sets: 3, reps: 10, weight });
+    e.target.reset(); document.getElementById('exWeightIn').value = 20; save(); renderGym();
+  };
+  document.getElementById('saveWorkoutBtn').onclick = () => {
+    const newPrs = [];
+    state.exercises.forEach(ex => {
+      const k = ex.name.toLowerCase();
+      if ((Number(ex.weight) || 0) > (state.prs[k] || 0)) {
+        state.prs[k] = Number(ex.weight);
+        newPrs.push(`${ex.name}: ${ex.weight}kg`);
+      }
+    });
+    state.workoutHistory.unshift({ id: uid(), date: localDate(), split: state.activeSplit, tonnage: calcTonnage(), count: state.exercises.length });
+    save(); renderAll();
+    toast(newPrs.length ? `Séance sauvée ! 🏆 PR: ${newPrs[0]}` : 'Séance sauvegardée 💪');
+  };
+  document.querySelectorAll('[data-rest]').forEach(b => {
+    b.onclick = () => {
+      clearInterval(restInt); restLeft = Number(b.dataset.rest); updateRestDisplay();
+      restInt = setInterval(() => {
+        restLeft--; updateRestDisplay();
+        if (restLeft <= 0) { clearInterval(restInt); playBeep(); toast('Repos fini — C’est reparti !'); restLeft = Number(b.dataset.rest); updateRestDisplay(); }
+      }, 1000);
+    };
+  });
+  document.getElementById('restStopBtn').onclick = () => { clearInterval(restInt); restLeft = 60; updateRestDisplay(); };
+
+  // Habits Events
+  document.getElementById('habitForm').onsubmit = e => {
+    e.preventDefault();
+    const v = document.getElementById('habitIn').value.trim();
+    if (!v) return;
+    state.habits.push({ id: uid(), name: v, days: {} });
+    e.target.reset(); save(); renderHabits();
+  };
+  document.querySelectorAll('[data-water]').forEach(b => {
+    b.onclick = () => {
+      const td = localDate();
+      state.water[td] = Math.max(0, (state.water[td] || 0) + Number(b.dataset.water));
+      save(); renderAll();
+    };
+  });
+  document.getElementById('saveSleepBtn').onclick = () => {
+    const td = localDate();
+    state.sleep[td] = { hours: Number(document.getElementById('sleepHoursIn').value) || 0, quality: Number(document.getElementById('sleepQualIn').value) || 3 };
+    save(); toast('Sommeil enregistré 🌙');
+  };
+  let jTimer = null;
+  document.getElementById('journalIn').oninput = e => {
+    const td = localDate(); state.journal[td] = e.target.value;
+    document.getElementById('journalSavedHint').textContent = 'Sauvegarde...';
+    clearTimeout(jTimer);
+    jTimer = setTimeout(() => { save(); document.getElementById('journalSavedHint').textContent = 'Sauvegardé ✓'; }, 400);
+  };
+
+  // Settings & Backup
+  document.getElementById('saveSettingsBtn').onclick = () => {
+    state.profile.name = document.getElementById('setName').value.trim() || 'Champion';
+    state.profile.waterGoal = Math.max(500, Number(document.getElementById('setWaterGoal').value) || 2500);
+    state.profile.studyGoal = Math.max(15, Number(document.getElementById('setStudyGoal').value) || 120);
+    state.profile.sleepGoal = Math.max(4, Number(document.getElementById('setSleepGoal').value) || 8);
+    save(); renderAll(); toast('Profil mis à jour ✓');
+  };
+  document.getElementById('langSelect').onchange = e => { state.lang = e.target.value; save(); renderAll(); };
+
+  function downloadJSON(obj, name) {
+    const blob = new Blob([JSON.stringify(obj, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a'); a.href = url; a.download = name; a.click();
+    URL.revokeObjectURL(url);
+  }
+  document.getElementById('backupExportBtn').onclick = () => downloadJSON(state, `yomtrack-backup-${localDate()}.json`);
+  document.getElementById('exportReportBtn').onclick = () => downloadJSON({ date: localDate(), profile: state.profile, studyLog: state.studyLog, workoutHistory: state.workoutHistory, taskHistory: state.taskHistory }, `yomtrack-stats-${localDate()}.json`);
+  document.getElementById('backupImportIn').onchange = e => {
+    const f = e.target.files[0]; if (!f) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const data = JSON.parse(reader.result);
+        if (!data.tasks) throw new Error();
+        state = { ...defaultState(), ...data }; save(); renderAll(); toast('Sauvegarde importée ✓');
+      } catch (_) { toast('Fichier JSON invalide'); }
+    };
+    reader.readAsText(f);
+  };
+  document.getElementById('resetDataBtn').onclick = () => {
+    showConfirm('Tout réinitialiser ?', 'Toutes tes données locales seront effacées.', () => {
+      state = defaultState(); save(); renderAll(); toast('Application réinitialisée');
+    });
+  };
+
+  tickClock();
+  renderAll();
+})();
+</script>
+</body>
+</html>
